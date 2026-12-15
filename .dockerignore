@@ -1,0 +1,9 @@
+FROM eclipse-temurin:21-jre-alpine
+
+WORKDIR /app
+
+COPY . .
+
+EXPOSE 8080
+
+CMD ["sh", "-c", "ls -la && find . -maxdepth 3 -name 'twellium.jar' && exec java -jar twellium.jar"]
