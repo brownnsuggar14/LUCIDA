@@ -7,12 +7,11 @@ WORKDIR /app
 # 3. Copy all files from your LUCID folder into the container
 COPY . .
 
-# 4. Ensure the Linux 'run' script has execute permissions
-# (and fix Windows line endings in case it was edited on Windows)
-RUN sed -i 's/\r$//' run && chmod +x run
+# 4. Fix Windows line endings and grant execute permissions to run.sh
+RUN sed -i 's/\r$//' run.sh && chmod +x run.sh
 
-# 5. Expose the default web port (change 8080 if your README lists a different port)
+# 5. Expose the default web port
 EXPOSE 8080
 
-# 6. Start the application using your existing run script
-CMD ["./run"]
+# 6. Start the application using run.sh
+CMD ["./run.sh"]
