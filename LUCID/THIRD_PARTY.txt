@@ -1,0 +1,9 @@
+THIRD-PARTY SOFTWARE
+====================
+lib/sqlite-jdbc-3.42.0.0.jar  -  SQLite JDBC driver (includes SQLite itself)
+  Project : https://github.com/xerial/sqlite-jdbc
+  Licence : Apache License 2.0 (driver); SQLite is in the public domain.
+  Release : https://github.com/xerial/sqlite-jdbc/releases/tag/3.42.0.0
+  SHA-256 : 53174d76087bb73cc29db9c02766fb921fd7fc652f7952f3609e0018e3dd5ded
+It is packed inside twellium.jar so the program runs as one file. The licence texts are inside the jar (META-INF/maven/org.xerial/sqlite-jdbc/).
+Everything else in this program is written with Java's own libraries only.

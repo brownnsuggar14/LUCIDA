@@ -1,0 +1,6 @@
+# Optional: make the app carry your own name and colour.
+# Copy this file to  data/brand.properties  and restart the app.
+name=Twellium Finance
+tagline=Job and finance tracker
+# Accent colour as #rrggbb (buttons, logo and highlights)
+color=#2563eb

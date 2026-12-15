@@ -1,0 +1,1 @@
+{ "name": "twellium-js-tests", "private": true, "description": "Optional: tests for the browser script. Run 'npm install' in this folder first.", "devDependencies": { "jsdom": "^24.0.0" } }

@@ -1,0 +1,16 @@
+# E-mail settings for password reset links.
+# Copy this file to  data/smtp.properties  (inside the data folder), fill it in, then restart the app.
+#
+# security: ssl (usually port 465), starttls (usually port 587) or none (testing only)
+host=smtp.example.com
+port=587
+security=starttls
+username=noreply@example.com
+password=your-mail-password-or-app-password
+from=Twellium Tracker <noreply@example.com>
+# The address people use to reach this app. Reset links in e-mails start with this.
+baseUrl=http://localhost:8080
+#
+# Common settings:
+#   Gmail / Google Workspace : host=smtp.gmail.com  port=465  security=ssl  (use an "app password")
+#   Microsoft 365 / Outlook  : host=smtp.office365.com  port=587  security=starttls

@@ -1,0 +1,205 @@
+id,jobRef,type,amount,taxable,source,status
+1,BSW125,Service Charge,2850.00,1,Invoice sheet,Paid
+2,BSW125,Admin Charges,2550.00,0,Invoice sheet,Paid
+3,BSW125,Customs Duty,705975.91,0,Invoice sheet,Paid
+4,BSW125,Shipping Line,34697.79,0,Invoice sheet,Paid
+5,BSW125,Terminal,12564.01,0,Invoice sheet,Paid
+6,BSW125,Atomic Energy,220.00,0,Invoice sheet,Paid
+7,BSW125,Valuation & Port Processing,4500.00,0,Invoice sheet,Paid
+8,BSW125,Concession Processing,3000.00,0,Invoice sheet,Paid
+9,BSW125,Veterinary,1500.00,0,Invoice sheet,Paid
+10,BSW125,FDA,500.00,0,Invoice sheet,Paid
+11,BSW125,Haulage,18900.00,1,Invoice sheet,Paid
+12,BSW126,Service Charge,1900.00,1,Invoice sheet,Paid
+13,BSW126,Admin Charges,1500.00,0,Invoice sheet,Paid
+14,BSW126,Customs Duty,470819.58,0,Invoice sheet,Paid
+15,BSW126,Shipping Line,23084.85,0,Invoice sheet,Paid
+16,BSW126,Terminal,8347.56,0,Invoice sheet,Paid
+17,BSW126,Atomic Energy,220.00,0,Invoice sheet,Paid
+18,BSW126,Veterinary,2500.00,0,Invoice sheet,Paid
+19,BSW126,Valuation & Port Processing,3000.00,0,Invoice sheet,Paid
+20,BSW126,Concession Processing,3000.00,0,Invoice sheet,Paid
+21,BSW126,FDA,300.00,0,Invoice sheet,Paid
+22,BSW126,Haulage,12600.00,1,Invoice sheet,Paid
+23,BSW123,Service Charge,10000.00,1,Invoice sheet,Paid
+24,BSW123,Admin Charges,6000.00,0,Invoice sheet,Paid
+25,BSW123,Customs Duty,755649.86,0,Invoice sheet,Paid
+26,BSW123,Shipping Line,111948.44,0,Invoice sheet,Paid
+27,BSW123,Terminal,50055.36,0,Invoice sheet,Paid
+28,BSW123,Phyto,2890.00,0,Invoice sheet,Paid
+29,BSW123,Valuation & Port Processing,16000.00,0,Invoice sheet,Paid
+30,BSW123,Concession Processing,2000.00,0,Invoice sheet,Paid
+31,BSW123,FDA,1000.00,0,Invoice sheet,Paid
+32,BSW123,Haulage,103000.00,1,Invoice sheet,Paid
+33,BSW142,Service Charge,2850.00,1,Invoice sheet,Paid
+34,BSW142,Admin Charges,2550.00,0,Invoice sheet,Paid
+35,BSW142,Customs Duty,717769.98,0,Invoice sheet,Paid
+36,BSW142,Shipping Line,34681.09,0,Invoice sheet,Paid
+37,BSW142,Terminal,11881.26,0,Invoice sheet,Paid
+38,BSW142,Phyto,220.00,0,Invoice sheet,Paid
+39,BSW142,Veterinary,2100.00,0,Invoice sheet,Paid
+40,BSW142,Valuation & Port Processing,4500.00,0,Invoice sheet,Paid
+41,BSW142,Concession Processing,3000.00,0,Invoice sheet,Paid
+42,BSW142,FDA,500.00,0,Invoice sheet,Paid
+43,BSW142,Haulage,18900.00,1,Invoice sheet,Paid
+44,BSW138,Service Charge,950.00,1,Invoice sheet,Paid
+45,BSW138,Admin Charges,850.00,0,Invoice sheet,Paid
+46,BSW138,Customs Duty,236553.73,0,Invoice sheet,Paid
+47,BSW138,Shipping Line,11560.37,0,Invoice sheet,Paid
+48,BSW138,Terminal,3960.42,0,Invoice sheet,Paid
+49,BSW138,Veterinary,700.00,0,Invoice sheet,Paid
+50,BSW138,Atomic Energy,220.00,0,Invoice sheet,Paid
+51,BSW138,Valuation & Port Processing,1500.00,0,Invoice sheet,Paid
+52,BSW138,Concession Processing,3000.00,0,Invoice sheet,Paid
+53,BSW138,FDA,300.00,0,Invoice sheet,Paid
+54,BSW138,Haulage,6300.00,1,Invoice sheet,Paid
+55,BSW145,Service Charge,30000.00,1,Invoice sheet,Paid
+56,BSW145,Admin Charges,18000.00,0,Invoice sheet,Paid
+57,BSW145,Customs Duty,2216044.24,0,Invoice sheet,Paid
+58,BSW145,Shipping Line,334982.88,0,Invoice sheet,Paid
+59,BSW145,Terminal,146278.08,0,Invoice sheet,Paid
+60,BSW145,Phyto,5880.00,0,Invoice sheet,Paid
+61,BSW145,Marine Insurance,20498.40,0,Invoice sheet,Paid
+62,BSW145,Valuation & Port Processing,51000.00,0,Invoice sheet,Paid
+63,BSW145,Concession Processing,2000.00,0,Invoice sheet,Paid
+64,BSW145,FDA,1500.00,0,Invoice sheet,Paid
+65,BSW145,Haulage,309000.00,1,Invoice sheet,Paid
+66,BSW152,Service Charge,4250.00,1,Invoice sheet,Paid
+67,BSW152,Admin Charges,3750.00,0,Invoice sheet,Paid
+68,BSW152,Customs Duty,171405.53,0,Invoice sheet,Paid
+69,BSW152,Shipping Line,12195.16,0,Invoice sheet,Paid
+70,BSW152,Terminal,16636.87,0,Invoice sheet,Paid
+71,BSW152,Phyto,1720.00,0,Invoice sheet,Paid
+72,BSW152,Valuation & Port Processing,6000.00,0,Invoice sheet,Paid
+73,BSW152,Concession Processing,3000.00,0,Invoice sheet,Paid
+74,BSW152,FDA,500.00,0,Invoice sheet,Paid
+75,BSW152,Haulage,25900.00,1,Invoice sheet,Paid
+76,BSW144,Service Charge,15000.00,1,Invoice sheet,Paid
+77,BSW144,Admin Charges,9000.00,0,Invoice sheet,Paid
+78,BSW144,Customs Duty,1112327.82,0,Invoice sheet,Paid
+79,BSW144,Shipping Line,135000.00,0,Invoice sheet,Paid
+80,BSW144,Terminal,135000.00,0,Invoice sheet,Paid
+81,BSW144,Phyto,3618.00,0,Invoice sheet,Paid
+82,BSW144,Valuation & Port Processing,24000.00,0,Invoice sheet,Paid
+83,BSW144,Concession Processing,2000.00,0,Invoice sheet,Paid
+84,BSW144,FDA,1000.00,0,Invoice sheet,Paid
+85,BSW144,Haulage,154500.00,1,Invoice sheet,Paid
+86,BSW131,Service Charge,7500.00,1,Invoice sheet,Paid
+87,BSW131,Admin Charges,6500.00,0,Invoice sheet,Paid
+88,BSW131,Customs Duty,372968.94,0,Invoice sheet,Paid
+89,BSW131,Shipping Line,55638.81,0,Invoice sheet,Paid
+90,BSW131,Terminal,24379.68,0,Invoice sheet,Paid
+91,BSW131,Phyto,2150.00,0,Invoice sheet,Paid
+92,BSW131,Valuation & Port Processing,10000.00,0,Invoice sheet,Paid
+93,BSW131,Concession Processing,2000.00,0,Invoice sheet,Paid
+94,BSW131,FDA,700.00,0,Invoice sheet,Paid
+95,BSW131,Haulage,51500.00,1,Invoice sheet,Paid
+96,BSW139,Service Charge,3400.00,1,Invoice sheet,Paid
+97,BSW139,Admin Charges,3000.00,0,Invoice sheet,Paid
+98,BSW139,Customs Duty,117223.87,0,Invoice sheet,Paid
+99,BSW139,Customs Interest Charge,1616.46,0,Invoice sheet,Paid
+100,BSW139,Shipping Line,9756.12,0,Invoice sheet,Paid
+101,BSW139,Terminal,9067.51,0,Invoice sheet,Paid
+102,BSW139,Phyto,1620.00,0,Invoice sheet,Paid
+103,BSW139,EPA,1500.00,0,Invoice sheet,Paid
+104,BSW139,Valuation & Port Processing,4800.00,0,Invoice sheet,Paid
+105,BSW139,Concession Processing,3000.00,0,Invoice sheet,Paid
+106,BSW139,FDA,500.00,0,Invoice sheet,Paid
+107,BSW139,Haulage,20600.00,1,Invoice sheet,Paid
+108,BSW140,Service Charge,1700.00,1,Invoice sheet,Paid
+109,BSW140,Admin Charges,1500.00,0,Invoice sheet,Paid
+110,BSW140,Customs Duty,33710.22,0,Invoice sheet,Paid
+111,BSW140,Customs Interest Charge,459.79,0,Invoice sheet,Paid
+112,BSW140,Shipping Line,4878.06,0,Invoice sheet,Paid
+113,BSW140,Terminal,4693.44,0,Invoice sheet,Paid
+114,BSW140,EPA,800.00,0,Invoice sheet,Paid
+115,BSW140,Valuation & Port Processing,2400.00,0,Invoice sheet,Paid
+116,BSW140,Concession Processing,3000.00,0,Invoice sheet,Paid
+117,BSW140,FDA,300.00,0,Invoice sheet,Paid
+118,BSW140,Haulage,10300.00,1,Invoice sheet,Paid
+119,BSW160,Service Charge,15000.00,1,Invoice sheet,Paid
+120,BSW160,Admin Charges,9000.00,0,Invoice sheet,Paid
+121,BSW160,Valuation & Port Processing,24000.00,0,Invoice sheet,Paid
+122,BSW160,Concession Processing,2000.00,0,Invoice sheet,Paid
+123,BSW160,FDA,300.00,0,Invoice sheet,Paid
+124,BSW160,Haulage,154500.00,1,Invoice sheet,Paid
+125,BSW161,Service Charge,950.00,1,Invoice sheet,Paid
+126,BSW161,Admin Charges,850.00,0,Invoice sheet,Paid
+127,BSW161,Customs Duty,154712.49,0,Invoice sheet,Paid
+128,BSW161,Valuation & Port Processing,1500.00,0,Invoice sheet,Paid
+129,BSW161,Concession Processing,3000.00,0,Invoice sheet,Paid
+130,BSW161,Haulage,6300.00,1,Invoice sheet,Paid
+131,BSW162,Service Charge,10000.00,1,Invoice sheet,Paid
+132,BSW162,Admin Charges,6000.00,0,Invoice sheet,Paid
+133,BSW162,Customs Duty,737947.72,0,Invoice sheet,Paid
+134,BSW162,Phyto,2868.00,0,Invoice sheet,Paid
+135,BSW162,Valuation & Port Processing,16000.00,0,Invoice sheet,Paid
+136,BSW162,Concession Processing,2000.00,0,Invoice sheet,Paid
+137,BSW162,FDA,700.00,0,Invoice sheet,Paid
+138,BSW162,Haulage,103000.00,1,Invoice sheet,Paid
+139,BSW137,Service Charge,5100.00,1,Invoice sheet,Paid
+140,BSW137,Admin Charges,4500.00,0,Invoice sheet,Paid
+141,BSW137,Valuation & Port Processing,7200.00,0,Invoice sheet,Paid
+142,BSW137,Concession Processing,3000.00,0,Invoice sheet,Paid
+143,BSW137,Haulage,37800.00,1,Invoice sheet,Paid
+144,BSW159,Service Charge,10000.00,1,Invoice sheet,Paid
+145,BSW159,Admin Charges,6000.00,0,Invoice sheet,Paid
+146,BSW159,Customs Duty,6896.66,0,Invoice sheet,Paid
+147,BSW159,Valuation & Port Processing,16000.00,0,Invoice sheet,Paid
+148,BSW159,Concession Processing,2000.00,0,Invoice sheet,Paid
+149,BSW159,Haulage,103000.00,1,Invoice sheet,Paid
+150,BSW141,Service Charge,7500.00,1,Invoice sheet,Paid
+151,BSW141,Admin Charges,6500.00,0,Invoice sheet,Paid
+152,BSW141,Customs Duty,371597.37,0,Invoice sheet,Paid
+153,BSW141,Valuation & Port Processing,10000.00,0,Invoice sheet,Paid
+154,BSW141,Concession Processing,2000.00,0,Invoice sheet,Paid
+155,BSW141,Haulage,51500.00,1,Invoice sheet,Paid
+156,TW87,Service Charge,16800.00,1,Invoice sheet,Paid
+157,TW87,Admin Charges,11200.00,0,Invoice sheet,Paid
+158,TW87,Customs Duty,487818.20,0,Invoice sheet,Paid
+159,TW87,Shipping Line,271583.02,0,Invoice sheet,Paid
+160,TW87,Terminal,61761.80,0,Invoice sheet,Paid
+161,TW87,Valuation & Port Processing,25200.00,0,Invoice sheet,Paid
+162,TW87,Concession Processing,2000.00,0,Invoice sheet,Paid
+163,TW87,Haulage,176400.00,1,Invoice sheet,Paid
+164,TW94,Service Charge,950.00,1,Invoice sheet,Paid
+165,TW94,Admin Charges,850.00,0,Invoice sheet,Paid
+166,TW94,Customs Duty,68657.47,0,Invoice sheet,Paid
+167,TW94,Shipping Line,5210.20,0,Invoice sheet,Paid
+168,TW94,Terminal,8704.93,0,Invoice sheet,Paid
+169,TW94,FDA,300.00,0,Invoice sheet,Paid
+170,TW94,Valuation & Port Processing,1500.00,0,Invoice sheet,Paid
+171,TW94,Concession Processing,3000.00,0,Invoice sheet,Paid
+172,TW94,Haulage,6300.00,1,Invoice sheet,Paid
+173,TW100,Service Charge,950.00,1,Invoice sheet,Paid
+174,TW100,Admin Charges,850.00,0,Invoice sheet,Paid
+175,TW100,Customs Duty,158514.30,0,Invoice sheet,Paid
+176,TW100,Shipping Line,5232.58,0,Invoice sheet,Paid
+177,TW100,Terminal,11976.55,0,Invoice sheet,Paid
+178,TW100,FDA,300.00,0,Invoice sheet,Paid
+179,TW100,Valuation & Port Processing,1500.00,0,Invoice sheet,Paid
+180,TW100,Concession Processing,3000.00,0,Invoice sheet,Paid
+181,TW100,Haulage,6300.00,1,Invoice sheet,Paid
+182,PI059,Service Charge,850.00,1,PI-2026.xlsx,Paid
+183,PI059,Admin Charges,750.00,0,PI-2026.xlsx,Paid
+184,PI059,Customs Duty,203359.30,0,PI-2026.xlsx,Paid
+185,PI059,Valuation & Port Processing,1200.00,0,PI-2026.xlsx,Paid
+186,PI059,Concession Processing,3000.00,0,PI-2026.xlsx,Paid
+187,PI059,FDA,300.00,0,PI-2026.xlsx,Paid
+188,PI059,Free Zone Fees,1170.00,0,PI-2026.xlsx,Paid
+189,PI060,Service Charge,850.00,1,PI-2026.xlsx,Paid
+190,PI060,Admin Charges,750.00,0,PI-2026.xlsx,Paid
+191,PI060,Customs Duty,198469.11,0,PI-2026.xlsx,Paid
+192,PI060,Valuation & Port Processing,1200.00,0,PI-2026.xlsx,Paid
+193,PI060,Concession Processing,3000.00,0,PI-2026.xlsx,Paid
+194,PI060,FDA,300.00,0,PI-2026.xlsx,Paid
+195,PI060,Free Zone Fees,1218.75,0,PI-2026.xlsx,Paid
+196,SK061,Service Charge,4500.00,1,Proforma,Unpaid
+197,SK061,Admin Charges,3900.00,0,Proforma,Unpaid
+198,SK061,Customs Duty,191222.89,0,Invoice sheet,Paid
+199,SK061,Shipping Line,27000.00,0,Proforma,Unpaid
+200,SK061,Concession Processing,2000.00,0,Proforma,Unpaid
+201,SK061,Valuation & Port Processing,6000.00,0,Proforma,Unpaid
+202,SK061,Haulage,30900.00,1,Proforma,Unpaid
+203,SK061,Terminal,23760.00,0,Proforma,Unpaid
+204,BSW141,Terminal,1000.00,0,Manual,Paid

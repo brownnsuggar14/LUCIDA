@@ -1,0 +1,80 @@
+"""Core behaviour: registration, sign-in, passwords, lockout, access control, jobs, charges, statement, escaping."""
+from harness import *
+PORT = free_port(); B = f'http://localhost:{PORT}'
+start(PORT, 'core')
+
+
+a = Client(B)
+s, h, _ = a.get('/'); check('unauthenticated / redirects to login', s == 303)
+s, html, hd = a.get('/login'); check('login page loads', s == 200 and 'Sign in' in html)
+check('security headers present', 'Content-Security-Policy' in hd and hd.get('X-Frame-Options') == 'DENY')
+s, html, _ = a.post('/register', {'username': 'alice', 'password': 'Passw0rd!x', 'confirm': 'Passw0rd!x', 'question': '1', 'answer': 'Smith'})
+check('register without csrf token is refused', 'expired' in html or s != 303)
+s, html, hd = a.post('/register', {'username': 'alice', 'password': 'Passw0rd!x', 'confirm': 'Passw0rd!x', 'question': '1', 'answer': 'Smith'}, '/register')
+check('first user registers (admin)', s == 303 and '/login' in loc(hd), html[:200])
+s, html, _ = a.post('/register', {'username': 'ALICE', 'password': 'Passw0rd!x', 'confirm': 'Passw0rd!x', 'question': '1', 'answer': 'x1'}, '/register'); check('duplicate username (case-insensitive) rejected', 'already taken' in html)
+s, html, _ = a.post('/register', {'username': 'bob', 'password': 'short', 'confirm': 'short', 'question': '0', 'answer': 'abc'}, '/register'); check('weak password rejected', 'at least 8' in html)
+s, html, _ = a.post('/register', {'username': 'bob', 'password': 'abcdefgh', 'confirm': 'abcdefgh', 'question': '0', 'answer': 'abc'}, '/register'); check('password without number rejected', 'letter and one number' in html)
+s, html, _ = a.post('/register', {'username': 'bo b!', 'password': 'Passw0rd!x', 'confirm': 'Passw0rd!x', 'question': '0', 'answer': 'abc'}, '/register'); check('bad username rejected', 'Username must be' in html)
+s, html, _ = a.post('/register', {'username': 'bob', 'password': 'Passw0rd!x', 'confirm': 'Different1', 'question': '0', 'answer': 'abc'}, '/register'); check('mismatched confirm rejected', 'do not match' in html)
+s, html, hd = a.post('/register', {'username': 'bob', 'password': 'Bobpass123', 'confirm': 'Bobpass123', 'question': '2', 'answer': 'Rex'}, '/register'); check('second user registers', s == 303)
+# login
+s, html, _ = a.post('/login', {'username': 'alice', 'password': 'wrongpass1'}, '/login'); check('wrong password rejected', 'Incorrect username or password' in html)
+s, html, hd = a.post('/login', {'username': 'alice', 'password': 'Passw0rd!x'}, '/login'); check('correct login redirects', s == 303 and loc(hd) == '/')
+check('session cookie is HttpOnly + SameSite', any('sid=' in c and 'HttpOnly' in c and 'SameSite=Strict' in c for c in [v for k, v in hd.items() if k.lower() == 'set-cookie'] or [hd.get('Set-Cookie', '')]), str(hd))
+s, html, _ = a.get('/'); check('dashboard shows 28 jobs', s == 200 and '>28<' in html, html[:100])
+s, html, _ = a.get('/jobs'); check('jobs list loads', s == 200 and 'BSW125' in html and 'TW112' in html)
+s, html, _ = a.get('/jobs?q=MEDUWO754404'); check('search by BL finds BSW125', 'BSW125' in html and 'BSW126' not in html)
+s, html, _ = a.get('/jobs?status=Invoiced'); check('filter by status', 'BSW125' in html and 'BSW137' not in html)
+s, html, _ = a.get('/job?ref=BSW125'); check('job page shows gross payable 791,607.71', '791,607.71' in html and '85,661.80' in html)
+s, html, _ = a.get('/job?ref=BSW141'); check('BSW141 gross 460,897.37', '460,897.37' in html and '89,330.00' in html)
+s, html, _ = a.get('/job?ref=TW87'); check('TW87 gross 1,091,403.02', '1,091,403.02' in html)
+s, html, _ = a.get('/status'); check('status grid shows Paid/Unpaid cells', "class='ok'" in html and "class='bad'" in html)
+s, html, _ = a.get('/statement'); check('statement page loads with totals', s == 200 and '10,120,830.76' in html)
+s, html, _ = a.get('/rates'); check('rates page loads', '10,300.00' in html)
+s, html, hd = a.get('/export/jobs.csv'); check('csv export', s == 200 and html.startswith('Job,Type') and 'attachment' in hd.get('Content-Disposition', ''))
+s, html, _ = a.get('/job?ref=NOPE'); check('unknown job gives 404', s == 404)
+# csrf on authenticated posts
+s, html, _ = a.req('/charge/add', {'ref': 'BSW141', 'type': 'Terminal', 'amount': '100', 'taxable': '0', 'source': 'Manual', 'status': 'Paid'}); check('post without csrf blocked (403)', s == 403)
+s, html, hd = a.post('/charge/add', {'ref': 'BSW141', 'type': 'Terminal', 'amount': '1000', 'taxable': '0', 'source': 'Manual', 'status': 'Paid'}, '/job?ref=BSW141'); check('add charge works', s == 303 and 'msg=' in loc(hd))
+s, html, _ = a.get('/job?ref=BSW141'); check('gross updated after adding terminal 1,000', '461,897.37' in html, '')
+s, html, hd = a.post('/charge/add', {'ref': 'BSW141', 'type': 'Terminal', 'amount': 'abc', 'taxable': '0', 'source': 'Manual', 'status': 'Paid'}, '/job?ref=BSW141'); check('bad amount rejected', 'err=' in loc(hd))
+s, html, hd = a.post('/charge/add', {'ref': 'BSW141', 'type': '<script>', 'amount': '5', 'taxable': '0', 'source': 'Manual', 'status': 'Paid'}, '/job?ref=BSW141'); check('unknown charge type rejected', 'err=' in loc(hd))
+# xss
+s, html, hd = a.post('/job/new', {'ref': 'XSS1', 'order': '', 'bl': '<img src=x onerror=1>', 'goods': '<script>alert(1)</script>', 'containers': '1', 'size': '20ft'}, '/job/new'); check('job created', s == 303)
+s, html, _ = a.get('/job?ref=XSS1'); check('HTML in fields is escaped', '<script>alert' not in html and '&lt;script&gt;alert(1)&lt;/script&gt;' in html)
+s, html, hd = a.post('/job/new', {'ref': 'XSS1', 'containers': '1'}, '/job/new'); check('duplicate job ref rejected', 'already exists' in html)
+s, html, hd = a.post('/job/update', {'ref': 'BSW141', 'bl': 'MEDUSB229335', 'goods': 'WHEAT FLOUR', 'containers': '10', 'size': '20ft', 'status': 'Invoiced', 'invoiceNo': '11/FI201126_12', 'invoiceDate': '2026-11-27', 'advance': '371567.37', 'onStatement': '0', 'notes': 'test', 'version': job_version(a, 'BSW141')}, '/job?ref=BSW141'); check('job update works', s == 303 and 'msg=' in loc(hd))
+s, html, _ = a.get('/job?ref=BSW141'); check('updated invoice number shown', '11/FI201126_12' in html)
+s, html, hd = a.post('/tran/add', {'ref': 'BSW141', 'date': '2026-11-13', 'type': 'TRANSFER', 'reference': 'TRANSFER', 'bl': 'MEDUSB229335', 'debit': '0', 'credit': '371567.37'}, '/job?ref=BSW141'); check('statement line added', s == 303 and 'msg=' in loc(hd))
+# non-admin access and password reset flows
+b = Client(B)
+s, html, hd = b.post('/login', {'username': 'bob', 'password': 'Bobpass123'}, '/login'); check('bob signs in', s == 303)
+s, html, _ = b.get('/admin/users'); check('non-admin cannot open Users page (403)', s == 403)
+s, html, _ = b.post('/admin/reset', {'username': 'alice'}, '/account'); check('non-admin cannot reset others (403)', s == 403)
+c = Client(B)
+s, html, _ = c.post('/forgot', {'username': 'bob'}, '/forgot?method=question'); check('forgot shows security question', Auth_q := ('first pet' in html))
+s, html, _ = c.post('/forgot/reset', {'username': 'bob', 'answer': 'wrong', 'password': 'Newpass456', 'confirm': 'Newpass456'}, '/forgot?method=question'); check('wrong answer rejected', 'incorrect' in html)
+s, html, _ = c.post('/forgot', {'username': 'nobody'}, '/forgot?method=question'); check('unknown user gets a generic question (no enumeration)', 'Reset password' in html and 'security' not in html.lower() or '?' in html)
+s, html, hd = c.post('/forgot/reset', {'username': 'bob', 'answer': '  REX ', 'password': 'Newpass456', 'confirm': 'Newpass456'}, '/forgot?method=question'); check('correct answer resets password', s == 303 and '/login' in loc(hd), html[:200])
+s, html, _ = b.get('/jobs'); check('old session ended after reset', s == 303)
+d = Client(B); s, html, hd = d.post('/login', {'username': 'bob', 'password': 'Bobpass123'}, '/login'); check('old password no longer works', s == 200 and 'Incorrect' in html)
+s, html, hd = d.post('/login', {'username': 'bob', 'password': 'Newpass456'}, '/login'); check('new password works', s == 303)
+# admin reset
+s, html, hd = a.post('/admin/reset', {'username': 'bob'}, '/admin/users'); m = re.search(r"class='temp'>([^<]+)<", html); check('admin reset shows a temporary password', s == 200 and m is not None)
+temp = m.group(1) if m else 'x'
+e = Client(B); s, html, hd = e.post('/login', {'username': 'bob', 'password': temp}, '/login'); check('temp password signs in and forces change', s == 303 and 'force=1' in loc(hd), loc(hd))
+s, html, hd = e.get('/jobs'); check('forced to account page until password changed', s == 303 and '/account' in loc(hd))
+s, html, hd = e.post('/account/password', {'current': temp, 'password': 'Finalpass789', 'confirm': 'Finalpass789'}, '/account'); check('user sets new password', s == 303 and '/login' in loc(hd), html[:150])
+f = Client(B); s, html, hd = f.post('/login', {'username': 'bob', 'password': 'Finalpass789'}, '/login'); s2, h2, hd2 = f.get('/jobs'); check('can use app after changing password', s == 303 and s2 == 200)
+# lockout
+g = Client(B)
+for i in range(5): g.post('/login', {'username': 'carol', 'password': 'nope' + str(i)}, '/login')
+s, html, _ = g.post('/login', {'username': 'carol', 'password': 'nope9'}, '/login'); check('lockout after repeated failures', 'Too many failed attempts' in html)
+# admin guards
+s, html, hd = a.post('/admin/delete', {'username': 'alice'}, '/account'); check('admin cannot delete self', 'err=' in loc(hd))
+s, html, hd = a.post('/logout', {}, '/account'); check('logout redirects to login', s == 303 and '/login' in loc(hd))
+s, html, _ = a.get('/jobs'); check('after logout access is blocked', s == 303)
+
+
+summary('Core tests')

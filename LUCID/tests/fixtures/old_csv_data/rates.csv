@@ -1,0 +1,25 @@
+band,size,item,rate,basis
+1-5,20ft,Service Charge,850.00,per container
+1-5,40ft,Service Charge,950.00,per container
+1-5,20ft,Admin Charges,750.00,per container
+1-5,40ft,Admin Charges,850.00,per container
+1-5,20ft,Valuation & Port Processing,1200.00,per container
+1-5,40ft,Valuation & Port Processing,1500.00,per container
+1-5,BL,Concession Processing,3000.00,per BL
+6-10,20ft,Service Charge,750.00,per container
+6-10,40ft,Service Charge,850.00,per container
+6-10,20ft,Admin Charges,650.00,per container
+6-10,40ft,Admin Charges,750.00,per container
+6-10,20ft,Valuation & Port Processing,1000.00,per container
+6-10,40ft,Valuation & Port Processing,1200.00,per container
+6-10,BL,Concession Processing,2000.00,per BL
+11+,20ft,Service Charge,500.00,per container
+11+,40ft,Service Charge,600.00,per container
+11+,20ft,Admin Charges,300.00,per container
+11+,40ft,Admin Charges,400.00,per container
+11+,20ft,Valuation & Port Processing,800.00,per container
+11+,40ft,Valuation & Port Processing,900.00,per container
+11+,BL,Concession Processing,2000.00,per BL
+ALL,20ft,Haulage,10300.00,per 2 containers
+ALL,20ft,Haulage,5300.00,single odd container
+ALL,40ft,Haulage,6300.00,per container

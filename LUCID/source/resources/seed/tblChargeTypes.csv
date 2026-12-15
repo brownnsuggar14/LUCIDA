@@ -1,0 +1,20 @@
+ChargeType,Nature,TrackedInSheetB,SortOrder
+Service Charge,Constant,0,1
+Admin Charges,Constant,0,2
+Valuation & Port Processing,Constant,0,3
+Concession Processing,Constant,0,4
+Haulage,Constant,1,5
+Customs Duty,Variable,1,6
+Customs Interest Charge,Variable,0,7
+Shipping Line,Variable,1,8
+Terminal,Variable,1,9
+FDA,Variable,1,10
+Phyto,Variable,1,11
+Veterinary,Variable,1,12
+EPA,Variable,1,13
+Atomic Energy,Variable,1,14
+Marine Insurance,Variable,0,15
+CCVR Processing,Constant,0,16
+Interest Charge,Variable,0,17
+Demurrage,Variable,0,18
+Free Zone Fees,Variable,0,19

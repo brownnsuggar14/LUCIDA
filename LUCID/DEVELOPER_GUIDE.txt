@@ -1,0 +1,197 @@
+TWELLIUM TRACKER - DEVELOPER GUIDE
+===================================
+For someone who knows basic Java and wants to change or extend the app.
+The program has no outside libraries: everything is in source/src/com/twellium and uses only what ships with Java.
+
+
+1. THE WORKFLOW (use it every time)
+-----------------------------------
+  1. Back up the "data" folder (copy it somewhere).
+  2. Edit the .java files in source/src/com/twellium.
+  3. Rebuild:   Windows  ->  source\build.bat        Mac/Linux  ->  sh source/build.sh     (packs the SQLite driver from lib/ into the jar)
+     (needs a full JDK 17+ from https://adoptium.net - the plain Java runtime has no compiler.
+      If "javac not found" appears after installing, close and re-open the command window.)
+     The compiler lists every mistake with a file name and line number. Nothing is changed in twellium.jar unless the build succeeds.
+  4. Run the tests:   Windows -> tests\run_tests.bat     Mac/Linux -> sh tests/run_tests.sh   (needs Python 3; for the browser-script tests also Node.js and 'npm install' in tests/js)
+     Expect "0 failed". The tests start their own copy of the app on spare ports with temporary data; your real data is never touched.
+  5. Start the app (run.bat / run.sh) and click through your change in the browser.
+
+  Tip: to try a change safely, run a second copy with its own data folder:   java -jar twellium.jar --port 9090 --data C:\temp\tw-test
+
+
+2. MAP OF THE CODE
+------------------
+  App.java     The web server and every page. route() decides what each address does; one method per page or action.
+  Auth.java    Accounts, password hashing, sessions, lockouts, reset-link tokens, e-mail addresses.
+  Db.java      The SQLite database: one shared connection, helpers (query/one/update/insert/tx/copyTo) and the table definitions (STEPS).
+  Store.java   Jobs, charges, statement lines, charge types, rates: the SQL for each. Every edit checks a version number (see section 4.2/4.9).
+  Migrate.java First start only: fills the database from the old CSV files (if present) or from the bundled starting data (resources/seed).
+  Model.java   The plain data shapes (Job, Charge, Tran, CType, Rate, Totals) as Java "records".
+  Live.java    Real-time notices to open pages (Server-Sent Events). Assets.java holds the one small script they use (/app.js).
+  Backup.java  Daily/on-demand verified copies of the database into a folder (Google Drive for desktop).
+  Audit.java   The tamper-evident audit trail (table audit; each row carries the hash of the one before).
+  Mailer.java  Sends e-mail (own small SMTP client; reads data/smtp.properties).
+  Brand.java   Name, tagline and colour (reads data/brand.properties).
+  Charts.java  The dashboard charts, drawn as SVG text.
+  Html.java    Escaping, number/date formatting, icons and the whole style sheet (CSS).
+  Csv.java     Small CSV reader/writer (used for imports/exports).
+
+  The data folder: twellium.db is EVERYTHING (jobs, charges, statement, users, audit, reset links). twellium.db-wal / -shm are normal
+  working files next to it. Settings are plain files: smtp.properties, brand.properties, backup.properties. old-csv-files/ holds the
+  pre-database data if you upgraded. To look inside the database use DB Browser for SQLite (free) - but stop the app before editing,
+  and never edit the audit table: any change makes the integrity check fail (that is its job).
+
+
+3. HOW A REQUEST FLOWS
+----------------------
+  Browser -> App.handle() -> route(). route() has two switch blocks:
+    - the first is PUBLIC pages (/login, /register, /forgot, /reset, /logout, /health);
+    - after that the user must be signed in, and POSTs must carry the security token (checked for you);
+    - the second switch lists the signed-in pages ("/jobs", "/job", "/audit", ...).
+  A handler reads input with   r.q("name") (from the address)   r.f("name") (a form field, trimmed)   r.raw("name") (untrimmed, e.g. passwords)
+  and finishes by calling ONE of:
+    send(r, 200, layout(r, "Title", html))        show a page
+    back(r, "/jobs", "Saved.", false)             go to a page with a green message (true = red error message)
+    redirect(r, "/jobs")                          plain redirect
+  Useful helpers you will see everywhere:
+    esc(text)           ALWAYS wrap anything a user typed before putting it in HTML
+    head(title, subtitle, buttonsHtml)   the page title block
+    csrf(r)             put this inside every <form method='post'> (it adds the security token)
+    log(r, "ACTION", target, details)    write to the audit trail
+    money(x), date(iso) formatting         amount(text), intIn(text,lo,hi), cap(text,max)   input checks (they throw IllegalArgumentException with a friendly message)
+
+
+4. RECIPES
+----------
+4.1  Add a page (example: /notes)
+    a) In route(), second switch, add:      case "/notes" -> notesPage(r);
+    b) Add the method to App.java:
+         private void notesPage(Req r) throws IOException {
+             StringBuilder sb = new StringBuilder(head("Notes", "Anything worth remembering", ""));
+             sb.append("<div class='card'><p>Hello</p></div>");
+             send(r, 200, layout(r, "Notes", sb.toString()));
+         }
+    c) Put it in the sidebar: add a line to the NAV table in App.java:
+         {"/notes", "Notes", "jobs", "Work"}        (address, label, icon name, menu group)
+       Icon names are the cases in Html.icon(): dashboard, jobs, status, statement, rates, users, audit, account, plus, download, clock, cash, file, scale, trend, alert, mail.
+       Menu groups used today: Overview, Work, Admin. Items in the group named exactly "Admin" are shown to administrators only.
+    d) For a form that changes data, add a second route (case "/notes/save" -> { if (post) saveNote(r); else redirect(r, "/notes"); }),
+       put csrf(r) in the <form>, validate input, call log(r, ...), and finish with back(r, "/notes", "Saved.", false).
+
+4.2  Add a field to a job (example: "Customer ref")
+    a) Model.java: add  String custRef  as the LAST item of  record Job(...).
+    b) Db.java: add a NEW step at the end of STEPS (never edit an old one - existing databases have already run it):
+         , { "ALTER TABLE jobs ADD COLUMN cust_ref TEXT NOT NULL DEFAULT ''" }
+       The next start applies it once to the existing database automatically. Your data is kept.
+    c) Store.java: in job(ResultSet r) add  r.getString("cust_ref")  as the last argument;
+       in addJob() add  cust_ref  to the INSERT column list and  j.custRef()  to the values;
+       in updateJob() add  cust_ref=?  to the SET list and  j.custRef()  to the arguments (same order).
+       Migrate.java needs no change (its INSERTs name their columns, so the new column gets its default).
+    d) Compile (build script). The remaining places that create a Job now show errors - that is your checklist:
+       updateJob() and createJob() in App.java (pass r.f("custRef") / "").
+    e) Show and edit it: in jobPage() add   field("Customer ref", "<input name='custRef' maxlength='30' value='" + esc(j.custRef()) + "'>")  next to the other fields.
+    f) Audit it: in diff() add   chg(d, "customer ref", a.custRef(), b.custRef());   so edits appear in the history.
+    g) Optional: add it to the jobs list table and to exportJobs().
+
+4.3  Add a role (example: read-only "viewer")
+    Roles are plain text on each user ("admin" or "user"). Where to change:
+    a) adminRole() in App.java only accepts "admin" or "user" - allow "viewer" as well, and roleForm() draws the button.
+    b) Block changes for viewers. In route(), straight after the security-token check, add:
+         if (post && "viewer".equals(me.role()) && !p.startsWith("/account") && !p.equals("/logout")) { deny(r); return; }
+       and change deny()'s message so it does not say "Only an administrator".
+    c) Optional polish: hide edit forms from viewers (look up the user with auth.find(r.session.user) inside the page method).
+    d) Add tests to tests/test_core.py: a viewer can open /jobs but a POST to /charge/add returns 403.
+    Remember administrators are checked with me.admin() (role "admin").
+
+4.4  Record something in the audit trail
+    log(r, "NOTE_ADD", jobRef, "short description");
+    - target = the job reference makes it appear on that job's History panel; use a user name or file name for other things.
+    - Keep details short and NEVER include passwords, tokens, reset links or full card/account numbers.
+    - New action names appear in the audit page filter automatically.
+
+4.5  Add a chart
+    In Charts.java the three methods (grouped, hbars, stacked) show the pattern: they return an <svg> string.
+    In App.dashboard() build the lists of labels and numbers and add another card to the "charts" block.
+    Charts include colours in the SVG itself, so they look right even when styles are not applied.
+
+4.6  Add a setting file (like brand.properties)
+    Copy the pattern in Brand.java: read a .properties file from the data folder, validate each value (never trust colours/URLs/text blindly),
+    fall back to a safe default, and escape with esc() whenever you display it.
+
+4.7  Change the look
+    All styles are in Html.CSS. Colours are variables at the top (:root); the dark-mode set is right under it.
+    The accent colour comes from brand.properties; change the other colours there.
+    Do not load fonts or pictures from the internet: the security policy (set in App.sendBytes) blocks outside resources on purpose.
+
+4.8  Two-factor sign-in (outline - not built yet)
+    1) Add columns to users.csv for a secret and an on/off flag (Auth.User, load/save; see how "email" was added at the end).
+    2) Generate a random secret; show it as a QR code or text; compute 6-digit codes from the current time with HMAC-SHA1 (RFC 6238, 30-second steps; accept the previous/next step too).
+    3) In doLogin(): after the password is correct, if the user has 2FA, do not create the session yet - show a "code" page, check the code, then create the session.
+    4) Count wrong codes with the same lockout code used for passwords (auth.fail / auth.lockedMs); write LOGIN_2FA_FAIL to the audit trail.
+    5) Test against the RFC 6238 sample codes before trusting it, and add recovery codes so people are not locked out.
+
+
+4.9  Add a whole new table / module (this is how the ERP grows - example: suppliers)
+    a) Db.java: new step in STEPS with the CREATE TABLE (and an index for any column you search by):
+         , { "CREATE TABLE suppliers(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, email TEXT NOT NULL DEFAULT '', version INTEGER NOT NULL DEFAULT 1)" }
+       Money is stored as TEXT (for example "1250.50") and handled as BigDecimal in Java - never as floating point.
+    b) Model.java: a record for it.   Store.java (or a new class that takes the Db in its constructor): small methods using
+       db.query / db.one / db.update / db.insert, always with ? placeholders and arguments - never join user text into the SQL.
+       Use db.tx(() -> { ... }) when several statements must succeed or fail together.
+    c) App.java: give it your new class: add a constructor parameter to App(...) and pass it where main() creates the App (main() already has the Db).
+       Then a list page, a form and handlers (recipe 4.1). Put the version in a hidden field and update with "WHERE id=? AND version=?"
+       exactly like Store.updateCharge(); on false call clash(...) so two people cannot overwrite each other.
+    d) After every change: log(r, "SUPPLIER_ADD", name, "...") for the audit trail and notify(r, "supplier", name, "added a supplier") for live screens.
+    e) Tests: a few checks in a new tests/test_suppliers.py (copy test_core.py's top lines) and add it to FILES in tests/run_all.py.
+    Keep each module small and finish it (page + audit + live + tests) before starting the next.
+
+4.10 Make a page update live
+    Wrap each part that should refresh in  <div data-live='unique-name'> ... </div>  (names must be unique on that page).
+    Then call  notify(r, type, ref, "what happened")  in the handler that changes the data. That is all: every open page shows a small notice
+    and refreshes the wrapped parts, except a part someone is typing in (it is protected and a reload bar appears instead).
+    Notices carry no amounts or private text - only who did what to which job. The script is Assets.java (/app.js).
+
+4.11 Change the database later (PostgreSQL)
+    All SQL lives in Db.java, Store.java, Audit.java, Auth.java and Migrate.java. Keep it that way: when the team outgrows SQLite, those files are
+    what you re-point at PostgreSQL (driver, connection string, a few SQL differences such as AUTOINCREMENT and VACUUM INTO). Pages do not change.
+
+
+5. RULES THAT KEEP IT SAFE
+--------------------------
+  - Every value a user can type must go through esc() before it appears in HTML.
+  - Anything that changes data is a POST with csrf(r) in the form; never change data from a GET link.
+  - Validate on the server (amount(), intIn(), allowed-value lists) even if the form looks restrictive.
+  - Every change to business data gets a log(...) line.
+  - All SQL uses ? placeholders (no string-joining of user text) - this is what prevents SQL injection. Keep every query that way.
+  - The Db class serializes all database access through one connection and every save is committed at once, so a crash cannot leave half a change.
+  - Editing an existing record must check its version (UPDATE ... WHERE id=? AND version=?) so simultaneous edits cannot overwrite each other.
+  - No inline scripts: the security policy allows only the app's own /app.js. Do not add <script> blocks or on...= attributes; use forms, links and the data-live regions.
+  - Never print a password, token or secret in a message, the audit trail or the console.
+
+
+6. TESTS
+--------
+  Files in tests/:  harness.py (helpers, mock mail server, live-stream reader)   test_core.py   test_email_audit_charts.py   test_tls_smtp.py
+  test_branding.py   test_live_concurrency.py (live notices, clashes, many users)   test_database.py (first run, move from CSV, restart, backups)
+  test_session_timeout.py   test_js_live.py (browser script, needs Node.js + jsdom)   run_all.py   fixtures/old_csv_data (data from the earlier CSV version)
+  A test is a few lines. Example (add to test_core.py before its last line):
+       s, html, _ = a.get('/rates')
+       check('rates page shows the haulage rate', '10,300.00' in html)
+  Useful calls:  a = Client(B) is a browser; a.get(path); a.post(path, {...}, '/page-with-the-form') (reads the security token from that page);
+                 register(c, user, password, email); login(c, user, password); check(name, condition); start(port, 'name', props, files=...) for a fresh app;
+                 job_version(c, ref), job_form(c, ref, notes='x'), charge_forms(c, ref) for edits that need the version; SSE(base, client) to listen for live notices.
+  The TLS e-mail checks need openssl and keytool on the PATH; the browser-script checks need Node.js and "npm install" in tests/js; if missing they are skipped, not failed.
+  When you change a page's wording, a test that looks for the old wording will fail - update the test.
+
+
+7. COMMON PROBLEMS
+------------------
+  "javac not found"                 install a full JDK (not just the runtime) and open a new command window.
+  "Address already in use"          another copy is running; use --port 9090 or stop the other one.
+  "database is locked"              another program (or a second copy of the app) has the database open for writing. Use ONE app process per data folder.
+  Live dot stays grey               a proxy is buffering or cutting long connections (see README: proxy_buffering off), or the server was restarted - the page reconnects by itself.
+  Edits keep being refused          somebody else saved first; reload the page, check the latest values, re-apply your change.
+  Data looks wrong after testing    stop the app, restore a backup copy over data/twellium.db (README, BACKUPS).
+  Reset e-mails do not arrive       Users page > "Send a test e-mail"; check data/smtp.properties and the audit trail entries RESET_EMAIL_FAILED.
+  Backups say FAILED                the folder in data/backup.properties must exist or be creatable by the user running the app; Google Drive for desktop must be running.
+  Do not put data/twellium.db inside a Google Drive / OneDrive folder: sync tools copy half-written files. Only the backups go there.

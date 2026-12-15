@@ -1,0 +1,10 @@
+# Automatic backups of the database into a folder (for example inside Google Drive for desktop).
+# Copy this file to  data/backup.properties  (inside the data folder), set the folder, then restart the app.
+#
+# Folder for the copies. A folder INSIDE Google Drive for desktop makes Drive upload each copy.
+# Do not put the live data folder itself in Drive - only backups.
+folder=G:/My Drive/Twellium Backups
+# How many copies to keep (the oldest are deleted)
+keep=30
+# Time each day (24-hour, this computer's clock) for the automatic copy
+time=02:00
