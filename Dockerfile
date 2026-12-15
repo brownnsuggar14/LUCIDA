@@ -6,4 +6,4 @@ COPY . .
 
 EXPOSE 8080
 
-CMD ["java", "-jar", "twellium.jar"]
+CMD ["sh", "-c", "JAR_PATH=$(find /app -name 'twellium.jar' | head -n 1) && echo \"Found JAR: $JAR_PATH\" && exec java -jar \"$JAR_PATH\""]
